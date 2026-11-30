@@ -60,7 +60,7 @@ def base(m,sid):
 
 def freeze():
     OUT.mkdir(parents=True,exist_ok=True);(OUT/'cache').mkdir(exist_ok=True);(OUT/'input_snapshot').mkdir(exist_ok=True)
-    names=['metadata/metadata.csv','metadata/files.csv','metadata/partition_units.csv','metadata/splits/example_5fold_by_partition_unit.csv','SHA256SUMS.txt','validation/multiview_retrieval/candidate_sets.csv']
+    names=['metadata/metadata.csv','metadata/files.csv','metadata/partition_units.csv','metadata/splits/example_5fold_by_partition_unit.csv','validation/multiview_retrieval/candidate_sets.csv']
     protocol_path=OUT/'protocol.json'
     fingerprints={n:file_sha((Path(__file__).resolve().parents[1]/n) if n.startswith('validation/') else ROOT/n) for n in names}
     if protocol_path.exists():
@@ -80,10 +80,9 @@ def freeze():
         assert len(set(map(int,c)))==20
         assert all(subset(meta[ids[x]])==subset(meta[ids[qi]]) for x in c)
     files={r['relative_path']:r for r in readcsv(OUT/'input_snapshot/metadata/files.csv')}
-    manifest={line.split(maxsplit=1)[1].lstrip('*').strip():line.split(maxsplit=1)[0] for line in (OUT/'input_snapshot/SHA256SUMS.txt').read_text(encoding='utf-8-sig').splitlines()}
-    return protocol,meta,ids,candidates,files,manifest
+    return protocol,meta,ids,candidates,files
 
-def prepare_features(meta,ids,files,manifest,workers):
+def prepare_features(meta,ids,files,workers):
     cache=OUT/'cache';complete=cache/'features_complete.json'
     if complete.exists():
         assert json.loads(complete.read_text())['protocol_sha256']==file_sha(OUT/'protocol.json')
@@ -95,7 +94,7 @@ def prepare_features(meta,ids,files,manifest,workers):
         before=path.stat();data=path.read_bytes();after=path.stat();h=sha(data);rel=path.relative_to(ROOT).as_posix()
         assert (before.st_size,before.st_mtime_ns)==(after.st_size,after.st_mtime_ns),('File changed while reading',rel)
         expected=files[rel]
-        if h!=expected['sha256'] or len(data)!=int(expected['bytes']) or h!=manifest[rel]:raise ValueError('Input hash/size differs from frozen metadata: '+rel)
+        if h!=expected['sha256'] or len(data)!=int(expected['bytes']):raise ValueError('Input hash/size differs from frozen metadata/files.csv: '+rel)
         row=dict(sample_id=sid,angle=angle,role=role,relative_path=rel,bytes=len(data),sha256=h,mtime_ns=after.st_mtime_ns)
         return data,row
     def one(qi):
@@ -208,6 +207,6 @@ def main():
     global ROOT,OUT
     ap=argparse.ArgumentParser();ap.add_argument('--dataset',type=Path,default=ROOT);ap.add_argument('--out',type=Path,default=OUT);ap.add_argument('--workers',type=int,default=2);ap.add_argument('--fft-workers',type=int,default=2);args=ap.parse_args()
     ROOT=args.dataset.resolve();OUT=args.out.resolve();assert not OUT.is_relative_to(ROOT)
-    protocol,meta,ids,candidates,files,manifest=freeze();prepare_features(meta,ids,files,manifest,args.workers)
+    protocol,meta,ids,candidates,files=freeze();prepare_features(meta,ids,files,args.workers)
     scores=score_all(ids,candidates,args.workers,args.fft_workers);verify_against_reference(ids,candidates,scores);finalize(meta,ids,candidates,scores)
 if __name__=='__main__':main()

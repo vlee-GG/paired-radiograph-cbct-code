@@ -4,16 +4,32 @@ Dependencies: numpy, nibabel, pydicom, Pillow. Original PNG byte reproduction al
 requires the same Pillow/font build; selected sections and pixel arrays are fixed.
 """
 from pathlib import Path
-import csv,argparse,hashlib
+import csv,argparse,gzip,hashlib,io
 import numpy as np
 import nibabel as nib
 import pydicom
 from PIL import Image,ImageDraw,ImageFont
 
 def read(p):return list(csv.DictReader(p.open(encoding='utf-8-sig',newline='')))
+def fingerprint(row):
+    return int(row['bytes']), row['sha256']
+
 def main(dataset,out,font_path):
     root=Path(__file__).resolve().parent
-    files={r['relative_path']:r for r in read(root/'input_hashes.csv')}
+    historical = {r['relative_path']: fingerprint(r) for r in read(root/'input_hashes.csv')}
+    release = {r['relative_path']: fingerprint(r) for r in read(root/'release_input_hashes.csv')}
+    manifest = {r['relative_path']: fingerprint(r) for r in read(dataset/'metadata/files.csv')}
+
+    def verified_bytes(path):
+        rel = path.relative_to(dataset).as_posix()
+        expected = manifest.get(rel)
+        if expected is None or expected not in (historical.get(rel), release.get(rel)):
+            raise ValueError(f'Input is not in either recorded review snapshot: {rel}')
+        data = path.read_bytes()
+        if (len(data), hashlib.sha256(data).hexdigest()) != expected:
+            raise ValueError(f'Input hash/size differs from metadata/files.csv: {rel}')
+        return data
+
     index={r['sample_id']:r for r in read(dataset/'metadata/metadata.csv')}
     font=ImageFont.truetype(str(font_path),24);out.mkdir(parents=True,exist_ok=True)
     def base(r):
@@ -23,11 +39,10 @@ def main(dataset,out,font_path):
     for r in read(root/'display_choices.csv'):
         a=index[r['xray']];b=index[r['crop']]
         xp=base(a)/(a['sample_id']+'__xray__a090.dcm');cp=base(b)/(b['sample_id']+'__cbct_crop.nii.gz')
-        for path in [xp,cp]:
-            rel=path.relative_to(dataset).as_posix()
-            assert hashlib.sha256(path.read_bytes()).hexdigest()==files[rel]['sha256'],rel
-        xr=pydicom.dcmread(xp).pixel_array.astype(np.float32)
-        cube=np.asanyarray(nib.load(cp).dataobj).astype(np.float32);k=int(r['k_star']);i=int(r['i_star'])
+        xr = pydicom.dcmread(io.BytesIO(verified_bytes(xp))).pixel_array.astype(np.float32)
+        crop = nib.Nifti1Image.from_bytes(gzip.decompress(verified_bytes(cp)))
+        cube = np.asanyarray(crop.dataobj).astype(np.float32)
+        k, i = int(r['k_star']), int(r['i_star'])
         arrays=[xr,cube.max(axis=2).T,cube[:,:,k].T,cube[i,:,:]]
         captions=['A  90°平片','B  CBCT 最大密度投影','C  CBCT 层面一','D  CBCT 正交层面二']
         canvas=Image.new('L',(1560,1560),0);draw=ImageDraw.Draw(canvas)

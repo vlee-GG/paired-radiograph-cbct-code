@@ -26,6 +26,16 @@ Between-reader agreement was 211/300 (70.3%); 89 cases had different reader answ
 No AI-assisted review opinions are included in the current manuscript or these current assessment materials.
 
 
+## Rebuild the review panels
+
+Install the dependencies in `scripts/requirements.txt`. From the code repository root, run:
+
+```bash
+python validation/anatomical_review/build_review_composites.py --dataset /path/to/paired-radiograph-cbct --out /path/to/new/panels --font /path/to/font-with-Chinese-glyphs
+```
+
+`input_hashes.csv` preserves the original review input fingerprints. `release_input_hashes.csv` records the corresponding 640 files in the corrected version 1.0.0 package. The 320 radiographs have the original hashes. The 320 corrected NIfTI files have new file hashes after the affine correction, which preserved the stored voxel arrays and scaling. The renderer verifies file sizes and hashes against `metadata/files.csv` and the recorded inputs before decoding and uses the frozen display choices. Exact PNG hashes also depend on the font and Pillow build. The original clinician responses and scores are unchanged.
+
 ## Data locations
 
 Images and consolidated metadata are in the version 1.0.0 imaging package prepared for Zenodo (CC BY 4.0; open-download access policy). Extract `paired-radiograph-cbct-affine-corrected.zip` and use its `paired-radiograph-cbct/` directory as the dataset root. Paths beginning `metadata/` or `source_cbct/` refer to that dataset root. Validation paths refer to this code repository. Pre-consolidation metadata are preserved in `../release_qc/metadata_snapshot/` for interpreting historical input fingerprints. Current file QC, UID normalization and radiograph provenance fields are consolidated into dataset `metadata/files.csv` (`qc_`, `uid_`, `provenance_`); group fields and complete group-to-animal links are retained in dataset `metadata/metadata.csv`.

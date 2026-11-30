@@ -20,7 +20,7 @@ The original 90° settings were developed on 255 records from a 511-record sampl
 
 Rank is one plus the number of distractors with a strictly higher score. Top-k is the fraction of queries with rank at most k. [Reference results](../validation/multiview_retrieval/summary.csv) contain full-release counts and percentages. Complete scores have shape `(2229, 5, 20)`, with aligned `ids`, `angles` and `candidate_ids`; `validation/multiview_retrieval/per_record.csv` contains 11,145 view-specific rows. These scores describe retrieval among the specified candidates. The displacement search is empirical and does not provide calibrated registration error.
 
-The detector recomputes every angle directly from the images; it does not load stored reference scores. Input SHA-256 and sizes are checked against both metadata and the frozen release manifest. Output directories must be outside the dataset. The current run scored 222,900 comparisons; an independent angle-first loop checked 800 scores with a maximum difference of 2.23e-16.
+The detector recomputes every angle directly from the images; it does not load stored reference scores. Input SHA-256 and sizes are checked against the run’s frozen copy of `metadata/files.csv`. A root `SHA256SUMS.txt` is not required. The scoring-input table under `validation/multiview_retrieval/` remains the historical record. Output directories must be outside the dataset. The current run scored 222,900 comparisons; an independent angle-first loop checked 800 scores with a maximum difference of 2.23e-16.
 
 ## CBCT cropping
 
