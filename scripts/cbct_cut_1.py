@@ -381,7 +381,7 @@ def process_pair(nii_path, txt_path, group_name, force=False, out_root=None):
         z_min, z_max = b['z']
 
         cube_data = data[x_min:x_max, y_min:y_max, z_min:z_max]
-        save_cube(cube_data, img, cube_paths[i])
+        save_cube(cube_data, img, cube_paths[i], (x_min, y_min, z_min))
         stats['cube_written'] += 1
         print(f"  立方体 {i + 1} 已保存: {os.path.basename(cube_paths[i])} "
               f"(bbox={b['bbox']}, z={b['z']}, shape={cube_data.shape})")
@@ -403,12 +403,33 @@ def cube_limits():
             int(round(CUBE_SIZE_CM[1] * PLANE_SIZE_PX[1] / PLANE_SIZE_CM[1])))
 
 
-def save_cube(cube_data, img, path):
+def crop_with_spatial_transform(cube_data, source, origin, header=None):
+    """Map crop voxel (0, 0, 0) to its actual origin in the source image."""
+    offset = np.eye(4)
+    offset[:3, 3] = origin
+    affine = source.affine @ offset
+    cropped = nib.Nifti1Image(cube_data, affine, header=header)
+    qform, qcode = source.get_qform(coded=True)
+    sform, scode = source.get_sform(coded=True)
+
+    cropped.set_qform(qform @ offset if qcode else None, code=qcode,
+                      update_affine=False)
+    # A centered fallback affine changes with array dimensions. Record its
+    # translated value explicitly when the source did not have coded forms.
+    if not (qcode or scode):
+        cropped.set_sform(affine, code='aligned', update_affine=False)
+    else:
+        cropped.set_sform(sform @ offset if scode else None, code=scode,
+                          update_affine=False)
+    return cropped
+
+
+def save_cube(cube_data, img, path, origin):
     """保存立方体，并强制校验不超出 X/Y 上限"""
     lim_x, lim_y = cube_limits()
     if cube_data.shape[0] > lim_x or cube_data.shape[1] > lim_y:
         raise RuntimeError(f"立方体尺寸溢出: {cube_data.shape} 超过上限 ({lim_x}, {lim_y})")
-    nib.save(nib.Nifti1Image(cube_data, img.affine, img.header), path)
+    nib.save(crop_with_spatial_transform(cube_data, img, origin, img.header), path)
 
 
 def scan_overflow(out_root):
@@ -464,7 +485,7 @@ def regenerate_cubes(nii_path, txt_path, group_name, indices, out_root, refresh_
 
         cube_data = data[x_min:x_max, y_min:y_max, z_min:z_max]
         dst = os.path.join(out_dir, f"{i}.nii.gz")
-        save_cube(cube_data, img, dst)
+        save_cube(cube_data, img, dst, (x_min, y_min, z_min))
         print(f"  已替换 {i}.nii.gz  bbox={b['bbox']}  z=({z_min}, {z_max})  shape={cube_data.shape}")
         n += 1
 
@@ -698,13 +719,11 @@ def crop_published_dataset():
         if out not in target.parents: raise ValueError('Invalid output path')
         if target.exists(): raise FileExistsError(str(target))
         target.parent.mkdir(parents=True, exist_ok=True)
-        affine = image.affine.copy()
-        affine[:3,3] += affine[:3,:3] @ origin
-        nib.save(nib.Nifti1Image(box,affine),target)
+        nib.save(crop_with_spatial_transform(box, image, origin), target)
         print('Wrote scaled float32 crop:',r['sample_id'],flush=True)
 
 if __name__ == "__main__":
-    if '--dataset' in sys.argv:
+    if any(arg.split('=', 1)[0] == '--dataset' for arg in sys.argv[1:]):
         crop_published_dataset()
     else:
         main()

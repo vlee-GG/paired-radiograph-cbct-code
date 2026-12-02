@@ -23,6 +23,10 @@ In `qc_summary.json`, `supporting_checks.retrieval_verification.report` preserve
 
 Images and consolidated metadata are in the version 1.0.0 imaging package prepared for Zenodo (CC BY 4.0; open-download access policy). Extract `paired-radiograph-cbct-affine-corrected.zip` and use its `paired-radiograph-cbct/` directory as the dataset root. Paths beginning `metadata/` or `source_cbct/` refer to that dataset root. Validation paths refer to this code repository. Pre-consolidation metadata are preserved in `../release_qc/metadata_snapshot/` for interpreting historical input fingerprints. Current file QC, UID normalization and radiograph provenance fields are consolidated into dataset `metadata/files.csv` (`qc_`, `uid_`, `provenance_`); group fields and complete group-to-animal links are retained in dataset `metadata/metadata.csv`.
 
+## Historical release tools
+
+The pre-consolidation tools and their inputs are preserved in [release_tools_snapshot.zip](release_tools_snapshot.zip). The archived `metadata`, `orientation`, `recover-normalized` and `normalization-replay` commands use the historical input layout. The last three expect the separate UID-mapping table, and `normalization-replay` also requires the author-held pre-normalization exports. Use the current cropping and retrieval programs in [scripts](../../scripts/) with the version 1.0.0 imaging package.
+
 ## Coordinate-target reconciliation
 
 The 335 released source volumes contain 2,244 coordinate targets. Unique crop-origin and retained-dimension matching links 2,229 targets to released paired records; 15 targets in 11 source volumes have no released paired record. `release_validation.csv` gives the source-volume totals, and `unused_coordinate_targets.csv` identifies the 15 unused targets. The table uses one-based coordinate-target ordinals, not historical crop filenames or retained-crop ordinals.

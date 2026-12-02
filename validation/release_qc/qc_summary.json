@@ -10,7 +10,14 @@
     "imaging_and_coordinate_files": 14044,
     "crop_header_correction": "Translated qform and sform to the recorded crop origin. Stored voxel arrays and intensity scaling are unchanged.",
     "per_file_checksums": "metadata/files.csv",
-    "historical_scope": "The original release and release_files_total fields describe the pre-consolidation validation snapshot."
+    "historical_scope": "counts.release_files_total records the 14,768-file pre-consolidation snapshot. archive_files_total records the 14,052 files in the current imaging package."
+  },
+  "current_code_package": {
+    "checksum_manifest": "validation/MANIFEST_SHA256.txt",
+    "five_view_retrieval_script": "scripts/five_view_retrieval.py",
+    "five_view_retrieval_sha256": "48f9c83286463f918cb8af3a7858beace3ba427d26823f038f6994d9998a33d4",
+    "historical_retrieval_report": "supporting_checks.retrieval_verification.report",
+    "historical_retrieval_report_scope": "The embedded verification report preserves the script hashes from the historical run. Use five_view_retrieval_sha256 for the current distributed script."
   },
   "counts": {
     "data_groups": 108,
@@ -822,7 +829,9 @@
       "scoring_input_bridge": "supporting_checks.scoring_input_bridge"
     },
     "distributed_split": "metadata/splits/example_5fold_by_partition_unit.csv",
-    "checksum_authority": "SHA256SUMS.txt",
+    "checksum_authority": "metadata/files.csv",
+    "historical_checksum_authority": "SHA256SUMS.txt",
+    "code_checksum_manifest": "validation/MANIFEST_SHA256.txt",
     "development_records": "validation/multiview_retrieval/development.json",
     "provenance_document": "validation/release_qc/PROVENANCE.md"
   }

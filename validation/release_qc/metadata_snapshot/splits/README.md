@@ -9,7 +9,7 @@ connected component of records linked by any of: shared `data_group_id`, shared
 `source_volume_id`, shared `specimen_id`, or shared **verified** `animal_id`. The 108 data groups
 collapse into **100 partition units**.
 
-The ten fold-pair checks are in `../../validation/release_qc/qc_summary.json`, under `supporting_checks.partition_overlap_check.rows`:
+The ten fold-pair checks are in [the release QC summary](../../qc_summary.json) under `supporting_checks.partition_overlap_check.rows`:
 
 | Fold pair | shared groups | shared source volumes | shared verified animals |
 |---|---:|---:|---:|

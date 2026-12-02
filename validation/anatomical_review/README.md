@@ -23,9 +23,6 @@ Between-reader agreement was 211/300 (70.3%); 89 cases had different reader answ
 - `author_review_records.csv`: all 91 case-level author conclusions and selected structural criteria.
 - `../MANIFEST_SHA256.txt`: checksums for the code and validation materials. Follow-up methods and record interpretation are in `PROTOCOL.md`.
 
-No AI-assisted review opinions are included in the current manuscript or these current assessment materials.
-
-
 ## Rebuild the review panels
 
 Install the dependencies in `scripts/requirements.txt`. From the code repository root, run:

@@ -1,6 +1,6 @@
 # Detector-centre coordinate readings
 
-The same observer read the coordinates twice, approximately one year apart, with the first-session results concealed during the second session. Each paired reading records the detector centre relative to the board lower and right boundaries (cm). Differences are two-dimensional Euclidean distances converted to mm. The paired-reading audit contains 2,244 paired readings across 335 source volumes: median difference 0.50 mm; 2,181 pairs (97.2%) within 2 mm; 63 pairs subsequently re-examined by the same observer.
+The same observer read the coordinates twice, approximately one year apart, with the first-session results concealed during the second session. Each paired reading records the detector centre relative to the board lower and right boundaries (cm). Differences are two-dimensional Euclidean distances converted to mm. The paired-reading audit contains 2,244 paired readings across 335 source volumes: median difference 0.50 mm; 2,181 pairs (97.2%) at or below 2 mm; 63 pairs above 2 mm were subsequently re-examined by the same observer. Classification uses the original centimetre readings and includes an exact difference of 2.00 mm in the at-or-below group.
 
 | File | Purpose |
 |---|---|
