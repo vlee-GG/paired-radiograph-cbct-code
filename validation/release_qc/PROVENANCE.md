@@ -48,7 +48,7 @@ The original manual QC records 110 paired records (550 views) with an extra 180-
 
 Original `orientation_rot180_rounds` uses the coordinate-target ordinal, which can differ from retained-crop order after exclusions. The final fields in `manual_qc.csv` explicitly use coordinate-target ordinals. Original columns, review dates and review judgements are preserved. These records describe applied transformations and their evidence; they do not independently certify anatomical laterality or direction.
 
-The 115 later-reoriented images receive distinct SOP instance UIDs with matching file-meta UIDs, a SourceImageSequence referencing the historical normalized instance, and a DerivationDescription. This header update preserves all PixelData bytes and decoded arrays. Study and series grouping are unchanged. No geometric axes were invented. Current file sizes/hashes are indexed in the separate dataset's metadata/files.csv and SHA256SUMS.txt. The pre-consolidation tables are retained in metadata_snapshot/ for historical interpretation.
+The 115 later-reoriented images receive distinct SOP instance UIDs with matching file-meta UIDs, a SourceImageSequence referencing the historical normalized instance, and a DerivationDescription. This header update preserves all PixelData bytes and decoded arrays. Study and series grouping are unchanged. No geometric axes were invented. Current file sizes/hashes are indexed in the separate dataset's metadata/files.csv. The pre-consolidation tables are retained in metadata_snapshot/ for historical interpretation.
 
 ## Scoring inputs and final released files
 
